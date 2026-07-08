@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de la Réclamation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/chef/dashboard">
+                <i class="fas fa-university"></i> Gestion des Réclamations
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-link"><i class="fas fa-user-circle"></i> <span sec:authentication="name"></span></span>
+                <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="fas fa-file-alt"></i> Détails de la Réclamation</h1>
+        <hr>
+
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 th:text="${reclamation.titre}"></h5>
+                <span class="badge" th:class="${reclamation.statut.name() == 'EN_ATTENTE' ? 'bg-warning' :
+                                               reclamation.statut.name() == 'VALIDEE' ? 'bg-success' :
+                                               reclamation.statut.name() == 'REJETEE' ? 'bg-danger' :
+                                               reclamation.statut.name() == 'CLOTUREE' ? 'bg-secondary' : 'bg-info'}"
+                      th:text="${reclamation.statut}"></span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Étudiant :</strong>
+                        <span th:text="${reclamation.etudiant.nom + ' ' + reclamation.etudiant.prenom}"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Catégorie :</strong>
+                        <span th:text="${reclamation.categorie.nom}"></span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Date de dépôt :</strong>
+                        <span th:text="${#temporals.format(reclamation.dateDepot, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Enseignant affecté :</strong>
+                        <span th:if="${reclamation.enseignantAffecte != null}"
+                              th:text="${reclamation.enseignantAffecte.nom + ' ' + reclamation.enseignantAffecte.prenom}"></span>
+                        <span th:if="${reclamation.enseignantAffecte == null}" class="text-muted">Non affectée</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong>Description :</strong>
+                    <p class="mt-2" th:text="${reclamation.description}"></p>
+                </div>
+
+                <div th:if="${not reclamation.reponses.empty}" class="mt-4">
+                    <h5><i class="fas fa-reply"></i> Réponses de l'enseignant</h5>
+                    <div class="card" th:each="reponse : ${reclamation.reponses}">
+                        <div class="card-body">
+                            <p th:text="${reponse.contenu}"></p>
+                            <small class="text-muted">
+                                <i class="fas fa-user"></i>
+                                <span th:text="${reponse.enseignant.nom + ' ' + reponse.enseignant.prenom}"></span>
+                                - <span th:text="${#temporals.format(reponse.dateReponse, 'dd/MM/yyyy HH:mm')}"></span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Affecter à un enseignant -->
+        <div class="card mb-3" th:if="${reclamation.statut.name() == 'EN_ATTENTE'}">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-user-check"></i> Affecter à un enseignant
+            </div>
+            <div class="card-body">
+                <form th:action="@{/chef/affecter/{id}(id=${reclamation.id})}" method="post" class="row g-2">
+                    <div class="col-md-8">
+                        <select name="enseignantId" class="form-select" required>
+                            <option value="">Sélectionnez un enseignant</option>
+                            <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                    th:text="${ens.nom + ' ' + ens.prenom + ' (' + ens.specialite + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-paper-plane"></i> Affecter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Valider / Rejeter une réponse en traitement -->
+        <div class="row" th:if="${reclamation.statut.name() == 'EN_TRAITEMENT'}">
+            <div class="col-md-6">
+                <form th:action="@{/chef/valider/{id}(id=${reclamation.id})}" method="post">
+                    <button type="submit" class="btn btn-success w-100 mb-3">
+                        <i class="fas fa-check-circle"></i> Valider la réponse
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <form th:action="@{/chef/rejeter/{id}(id=${reclamation.id})}" method="post">
+                    <div class="input-group mb-3">
+                        <input type="text" name="motif" class="form-control" placeholder="Motif du rejet">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times-circle"></i> Rejeter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Clôturer un dossier validé -->
+        <div class="card" th:if="${reclamation.statut.name() == 'VALIDEE'}">
+            <div class="card-body">
+                <form th:action="@{/chef/cloturer/{id}(id=${reclamation.id})}" method="post">
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="fas fa-box-archive"></i> Clôturer le dossier
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <a href="/chef/dashboard" class="btn btn-outline-secondary mt-3">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

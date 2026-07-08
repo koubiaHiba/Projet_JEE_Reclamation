@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails de la Réclamation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/etudiant/dashboard">
+                <i class="fas fa-university"></i> Gestion des Réclamations
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/etudiant/dashboard">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/etudiant/nouvelle">
+                            <i class="fas fa-plus-circle"></i> Nouvelle Réclamation
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/etudiant/historique">
+                            <i class="fas fa-history"></i> Historique
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span sec:authentication="name"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <h1><i class="fas fa-file-alt"></i> Détails de la Réclamation</h1>
+                <hr>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 th:text="${reclamation.titre}"></h5>
+                <span class="badge" th:class="${reclamation.statut.name() == 'EN_ATTENTE' ? 'bg-warning' : 
+                                               reclamation.statut.name() == 'VALIDEE' ? 'bg-success' :
+                                               reclamation.statut.name() == 'REJETEE' ? 'bg-danger' : 
+                                               reclamation.statut.name() == 'CLOTUREE' ? 'bg-secondary' : 'bg-info'}"
+                      th:text="${reclamation.statut}"></span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Date de création :</strong>
+                            <span th:text="${#temporals.format(reclamation.dateDepot, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Catégorie :</strong>
+                        <span th:text="${reclamation.categorie.nom}"></span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Enseignant :</strong>
+                        <span th:if="${reclamation.enseignantAffecte != null}" th:text="${reclamation.enseignantAffecte.nom + ' ' + reclamation.enseignantAffecte.prenom}"></span>
+                        <span th:if="${reclamation.enseignantAffecte == null}" class="text-muted">Non affecté</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Dernière mise à jour :</strong>
+                        <span th:text="${#temporals.format(reclamation.dateMiseAJour, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong>Description :</strong>
+                    <p class="mt-2" th:text="${reclamation.description}"></p>
+                </div>
+
+                <!-- Réponses -->
+                <div th:if="${not reclamation.reponses.empty}" class="mt-4">
+                    <h5><i class="fas fa-reply"></i> Réponses</h5>
+                    <div class="card" th:each="reponse : ${reclamation.reponses}">
+                        <div class="card-body">
+                            <p th:text="${reponse.contenu}"></p>
+                            <small class="text-muted">
+                                <i class="fas fa-user"></i> 
+                                <span th:text="${reponse.enseignant.nom + ' ' + reponse.enseignant.prenom}"></span>
+                                - <span th:text="${#temporals.format(reponse.dateReponse, 'dd/MM/yyyy HH:mm')}"></span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/etudiant/historique" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

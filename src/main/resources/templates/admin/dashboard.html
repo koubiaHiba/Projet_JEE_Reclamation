@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrateur</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/admin/dashboard">
+                <i class="fas fa-university"></i> Gestion des Réclamations
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin/dashboard">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/categories">
+                            <i class="fas fa-tags"></i> Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/departements">
+                            <i class="fas fa-building"></i> Départements
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span sec:authentication="name"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button type="submit" class="dropdown-item" style="border:none; background:none; width:100%; text-align:left;">
+                                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <li class="nav-item"><a class="nav-link" href="/admin/filieres"><i class="fas fa-graduation-cap"></i> Filières</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/modules"><i class="fas fa-book"></i> Modules</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/users"><i class="fas fa-users"></i> Utilisateurs</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/enseignants"><i class="fas fa-chalkboard-teacher"></i> Enseignants</a></li>
+    </nav>
+
+    <div class="container mt-4">
+        <h1><i class="fas fa-chart-line"></i> Tableau de Bord Administrateur</h1>
+        <p class="text-muted">Bienvenue, <span sec:authentication="name"></span> !</p>
+        <hr>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-file-alt"></i> Total</h5>
+                        <h2 class="card-text" th:text="${totalReclamations}">0</h2>
+                        <p class="card-text">Réclamations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-clock"></i> En attente</h5>
+                        <h2 class="card-text" th:text="${reclamationsEnAttente}">0</h2>
+                        <p class="card-text">Réclamations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-check-circle"></i> Validées</h5>
+                        <h2 class="card-text" th:text="${reclamationsValidees}">0</h2>
+                        <p class="card-text">Réclamations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-times-circle"></i> Rejetées</h5>
+                        <h2 class="card-text" th:text="${reclamationsRejetees}">0</h2>
+                        <p class="card-text">Réclamations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tags"></i> Répartition par catégorie</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Nombre de réclamations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ligne : ${statsParCategorie}">
+                            <td th:text="${ligne[0]}"></td>
+                            <td th:text="${ligne[1]}"></td>
+                        </tr>
+                        <tr th:if="${statsParCategorie.empty}">
+                            <td colspan="2" class="text-center text-muted">
+                                <i class="fas fa-inbox"></i> Aucune donnée disponible
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
